@@ -26,7 +26,9 @@ env:
 jobs:
   build-and-test:
     name: Salesforce Build and Test
-    runs-on: ubuntu-latest
-    environment: prod
     uses: ./.github/workflows/ci_template.yaml
+    with:
+      environment: prod
+      runner: ubuntu-latest
+    secrets: inherit
     

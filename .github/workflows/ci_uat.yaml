@@ -24,10 +24,12 @@ env:
   TEST_LEVEL: RunLocalTests
 
 jobs:
-  build-and-test:
+   build-and-test:
     name: Salesforce Build and Test
-    runs-on: ubuntu-latest
-    environment: uat
     uses: ./.github/workflows/ci_template.yaml
+    with:
+      environment: uat
+      runner: ubuntu-latest
+    secrets: inherit
 
     

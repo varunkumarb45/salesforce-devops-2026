@@ -29,10 +29,9 @@ env:
 jobs:
   build-and-test:
     name: Salesforce Build and Test
-    
     uses: ./.github/workflows/ci_template.yaml
     with:
-      envionment: Dev
+      environment: Dev
       runner: ubuntu-latest
     secrets: inherit
   
