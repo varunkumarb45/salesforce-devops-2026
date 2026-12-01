@@ -1,0 +1,34 @@
+name: Salesforce Prod CI Pipeline.
+run-name: "Salesforce Prod Pipeline"
+
+on:
+  push:
+    
+    branches:
+      - main
+      
+  pull_request:
+    types: [opened, synchronize, reopened]
+    
+    branches:
+      - main
+      
+
+env:
+  ORG_ALIAS: prod
+  NODE_VERSION: ">=20.9.0"
+  JAVA_VERSION: ">=11"
+  SF_CLI_VERSION: latest
+  ORG_VARIABLE: ${{ vars.ORGANIZATION_VARIABLE }}
+  WAIT_TIME: 30
+  TEST_LEVEL: RunLocalTests
+
+jobs:
+  build-and-test:
+    name: Salesforce Build and Test
+    uses: ./.github/workflows/ci_template.yaml
+    with:
+      environment: prod
+      runner: ubuntu-latest
+    secrets: inherit
+    
