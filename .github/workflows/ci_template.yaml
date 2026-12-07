@@ -120,7 +120,6 @@ jobs:
         if: ${{ env.apex_test_classes == 'No Apex classes found' }}
         run: |
           sf project deploy start --target-org Dev1New \
-           --test-level "${{env.TEST_LEVEL}}" \
            --source-dir force-app --ignore-conflicts
 
       - name: Deploy to Salesforce Org with RunRelevantTestLevel
