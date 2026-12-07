@@ -24,7 +24,7 @@ env:
   SF_CLI_VERSION: latest
   ORG_VARIABLE: ${{ vars.ORGANIZATION_VARIABLE }}
   WAIT_TIME: 30
-  TEST_LEVEL: RunLocalTests
+  TEST_LEVEL: RunSpecifiedTests
 
 jobs:
   build-and-test:
