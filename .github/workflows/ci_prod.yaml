@@ -2,10 +2,7 @@ name: Salesforce Prod CI Pipeline.
 run-name: "Salesforce Prod Pipeline"
 
 on:
-  push:
-    
-    branches:
-      - main
+  
       
   pull_request:
     types: [opened, synchronize, reopened]

@@ -81,6 +81,15 @@ jobs:
         with:
           python-version: '>=3.10'
 
+      - name: Read the PR Body
+        run: |
+          echo "PR Body:"
+          echo "${{ github.event.pull_request.body }}" >> pr_body.txt
+          python READ_PR_BODY.py  > output.txt
+          cat output.txt
+          echo "apex_test_classes=$(cat output.txt)" >> $GITHUB_ENV
+          echo "${{ env.apex_test_classes }}"
+
       - name: "Decrypt the Encrypted File"
         run: |
           if [[ '${{ secrets.ENCRYPTION_KEY_FILE == '' || secrets.JWT_KEY_FILE == '' || secrets.DECRYPTION_KEY == '' || secrets.DECRYPTION_IV == '' }}' == true ]]; then
