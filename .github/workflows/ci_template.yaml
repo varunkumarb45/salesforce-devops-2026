@@ -145,7 +145,7 @@ jobs:
       
 
       - name: Deploy to Salesforce Org
-        run: sf project deploy start --target-org Dev1New --source-dir force-app 
+        run: sf project deploy start --target-org Dev1New --source-dir force-app --ignore-conflicts 
 
       #- name: Assign permissionset
       #  run: sf org assign permset --name Onboarding Manager --on-behalf-of bvarunkumar088@gmail.com.dev1 --target-org Dev1New
