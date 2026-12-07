@@ -85,7 +85,7 @@ jobs:
         run: |
           echo "PR Body:"
           echo "${{ github.event.pull_request.body }}" >> pr_body.txt
-          python READ_PR_BODY.py  > output.txt
+          python READ_PRBODY.py  > output.txt
           cat output.txt
           echo "apex_test_classes=$(cat output.txt)" >> $GITHUB_ENV
           echo "${{ env.apex_test_classes }}"
