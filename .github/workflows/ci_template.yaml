@@ -90,6 +90,19 @@ jobs:
           echo "apex_test_classes=$(cat output.txt)" >> $GITHUB_ENV
           echo "${{ env.apex_test_classes }}"
 
+      - name: "Install Sfdx-git-Delta Plugin"
+        run: echo y | sf plugins install sfdx-git-delta@latest
+
+      - name: "Generate delta report using sfdx-git-delta"
+        run: |
+          mkdir delta
+          sf sgd source delta --ignore-whitespace \
+          --api-version 66.0 --generate-delta --output-dir ./delta \
+          --to "HEAD" --from "HEAD~1" --source-dir force-app/main/default \
+          --ignore-file .sgdignore
+          cat delta/package/package.xml
+          ls delta
+
       - name: "Decrypt the Encrypted File"
         run: |
           if [[ '${{ secrets.ENCRYPTION_KEY_FILE == '' || secrets.JWT_KEY_FILE == '' || secrets.DECRYPTION_KEY == '' || secrets.DECRYPTION_IV == '' }}' == true ]]; then
