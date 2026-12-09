@@ -27,7 +27,7 @@ env:
   SF_CLI_VERSION: latest
   ORG_VARIABLE: ${{ vars.ORGANIZATION_VARIABLE }}
   WAIT_TIME: 30
-  TEST_LEVEL: RunLocalTests
+  TEST_LEVEL: RunSpecifiedTests
 
 jobs:
   build-and-test:
@@ -85,10 +85,23 @@ jobs:
         run: |
           echo "PR Body:"
           echo "${{ github.event.pull_request.body }}" >> pr_body.txt
-          python READ_PR_BODY.py  > output.txt
+          python READ_PRBODY.py  > output.txt
           cat output.txt
           echo "apex_test_classes=$(cat output.txt)" >> $GITHUB_ENV
           echo "${{ env.apex_test_classes }}"
+
+      - name: "Install Sfdx-git-Delta Plugin"
+        run: echo y | sf plugins install sfdx-git-delta@latest
+
+      - name: "Generate delta report using sfdx-git-delta"
+        run: |
+          mkdir delta
+          sf sgd source delta --ignore-whitespace \
+          --api-version 66.0 --generate-delta --output-dir ./delta \
+          --to "HEAD" --from "HEAD~1" --source-dir force-app/main/default \
+          --ignore-file .sgdignore
+          cat delta/package/package.xml
+          ls delta
 
       - name: "Decrypt the Encrypted File"
         run: |
@@ -108,6 +121,46 @@ jobs:
             --username "${{ secrets.DEPLOYMENT_USER_USERNAME }}" \
             --set-default --alias "$ORG_ALIAS" \
             --instance-url "$HUB_LOGIN_URL"
+
+      - name: Validate to Salesforce Org with Sepcified Test Classes
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --test-level "${{env.TEST_LEVEL}}" --tests "${{ env.apex_test_classes }}" \
+           --source-dir delta/force-app/main/default --dry-run
+
+      - name: Deploy to Salesforce Org with Sepcified Test Classes
+        if: ${{ env.apex_test_classes != 'No Apex classes found'  && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --test-level "${{env.TEST_LEVEL}}" --tests "${{ env.apex_test_classes }}" \
+           --source-dir delta/force-app/main/default --ignore-conflicts 
+
+      - name: Validate to Salesforce Org with Default Test Level
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --source-dir delta/force-app/main/default --dry-run --ignore-conflicts
+
+      - name: Deploy to Salesforce Org with Default Test Level
+        if: ${{ env.apex_test_classes != 'No Apex classes found'  && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --source-dir delta/force-app/main/default --ignore-conflicts
+
+      - name: Validate to Salesforce Org with RunRelevantTestLevel
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --test-level RunRelevantTests  \
+           --source-dir delta/force-app/main/default --dry-run
+
+      - name: Deploy to Salesforce Org with RunRelevantTestLevel
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --test-level RunRelevantTests  \
+           --source-dir delta/force-app/main/default --ignore-conflicts
 
       
 
@@ -144,8 +197,8 @@ jobs:
 
       
 
-      - name: Deploy to Salesforce Org
-        run: sf project deploy start --target-org Dev1New --source-dir force-app 
+     # - name: Deploy to Salesforce Org
+     #   run: sf project deploy start --target-org Dev1New --source-dir force-app --ignore-conflicts 
 
       #- name: Assign permissionset
       #  run: sf org assign permset --name Onboarding Manager --on-behalf-of bvarunkumar088@gmail.com.dev1 --target-org Dev1New

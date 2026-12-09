@@ -8,13 +8,9 @@ on:
       - '.github/workflows/**'
     
     branches:
-      - feature/**
+      - abc_feature/**
       
-  pull_request:
-    types: [opened, synchronize, reopened]
-    
-    branches:
-      - feature/**
+  
       
 
 env:
@@ -24,7 +20,7 @@ env:
   SF_CLI_VERSION: latest
   ORG_VARIABLE: ${{ vars.ORGANIZATION_VARIABLE }}
   WAIT_TIME: 30
-  TEST_LEVEL: RunLocalTests
+  TEST_LEVEL: RunSpecifiedTests
 
 jobs:
   build-and-test:
