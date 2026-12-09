@@ -81,6 +81,28 @@ jobs:
         with:
           python-version: '>=3.10'
 
+      - name: Install Latest Salesforce Code Analyzer CLI Plugin
+        if : ${{ github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
+        run: sf plugins install code-analyzer@latest
+
+      - name: Run Salesforce Code Analyzer
+        if : ${{ github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
+        id: run-code-analyzer
+        uses: forcedotcom/run-code-analyzer@v2
+        with:
+          run-arguments: --workspace . --view detail --output-file sfca_results.html --output-file sfca_results.json
+          results-artifact-name: salesforce-code-analyzer-results
+          github-token: ${{ github.token }}
+
+      # Option 1: Quality gate on ALL files in the repository
+      - name: Fail on Critical/High Violations (All Files)
+        if: |
+          steps.run-code-analyzer.outputs.exit-code > 0 ||
+          steps.run-code-analyzer.outputs.num-sev1-violations > 0 ||
+          steps.run-code-analyzer.outputs.num-sev2-violations > 0 ||
+          steps.run-code-analyzer.outputs.num-violations > 10
+        run: exit 0
+
       - name: Read the PR Body
         run: |
           echo "PR Body:"
@@ -129,24 +151,11 @@ jobs:
            --test-level "${{env.TEST_LEVEL}}" --tests "${{ env.apex_test_classes }}" \
            --source-dir delta/force-app/main/default --dry-run
 
-      - name: Deploy to Salesforce Org with Sepcified Test Classes
-        if: ${{ env.apex_test_classes != 'No Apex classes found'  && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
-        run: |
-          sf project deploy start --target-org Dev1New \
-           --test-level "${{env.TEST_LEVEL}}" --tests "${{ env.apex_test_classes }}" \
-           --source-dir delta/force-app/main/default --ignore-conflicts 
-
       - name: Validate to Salesforce Org with Default Test Level
         if: ${{ env.apex_test_classes == 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
         run: |
           sf project deploy start --target-org Dev1New \
            --source-dir delta/force-app/main/default --dry-run --ignore-conflicts
-
-      - name: Deploy to Salesforce Org with Default Test Level
-        if: ${{ env.apex_test_classes == 'No Apex classes found'  && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
-        run: |
-          sf project deploy start --target-org Dev1New \
-           --source-dir delta/force-app/main/default --ignore-conflicts
 
       - name: Validate to Salesforce Org with RunRelevantTestLevel
         if: ${{ env.apex_test_classes == 'RunRelevantTests' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
@@ -155,8 +164,21 @@ jobs:
            --test-level RunRelevantTests  \
            --source-dir delta/force-app/main/default --dry-run
 
+      - name: Deploy to Salesforce Org with Sepcified Test Classes
+        if: ${{ env.apex_test_classes != 'No Apex classes found'  && github.event_name == 'push'  }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --test-level "${{env.TEST_LEVEL}}" --tests "${{ env.apex_test_classes }}" \
+           --source-dir delta/force-app/main/default --ignore-conflicts 
+
+      - name: Deploy to Salesforce Org with Default Test Level
+        if: ${{ env.apex_test_classes == 'No Apex classes found'  && github.event_name == 'push'  }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --source-dir delta/force-app/main/default --ignore-conflicts
+
       - name: Deploy to Salesforce Org with RunRelevantTestLevel
-        if: ${{ env.apex_test_classes == 'RunRelevantTests' && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
+        if: ${{ env.apex_test_classes == 'RunRelevantTests' && github.event_name == 'push' }}
         run: |
           sf project deploy start --target-org Dev1New \
            --test-level RunRelevantTests  \
@@ -175,25 +197,7 @@ jobs:
       #    sf org login sfdx-url --sfdx-url-file authFile.txt --set-default --alias Dev1New
             
 
-      - name: Install Latest Salesforce Code Analyzer CLI Plugin
-        run: sf plugins install code-analyzer@latest
-
-      - name: Run Salesforce Code Analyzer
-        id: run-code-analyzer
-        uses: forcedotcom/run-code-analyzer@v2
-        with:
-          run-arguments: --workspace . --view detail --output-file sfca_results.html --output-file sfca_results.json
-          results-artifact-name: salesforce-code-analyzer-results
-          github-token: ${{ github.token }}
-
-      # Option 1: Quality gate on ALL files in the repository
-      - name: Fail on Critical/High Violations (All Files)
-        if: |
-          steps.run-code-analyzer.outputs.exit-code > 0 ||
-          steps.run-code-analyzer.outputs.num-sev1-violations > 0 ||
-          steps.run-code-analyzer.outputs.num-sev2-violations > 0 ||
-          steps.run-code-analyzer.outputs.num-violations > 10
-        run: exit 0
+      
 
       
 

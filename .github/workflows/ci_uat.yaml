@@ -1,10 +1,10 @@
-name: Salesforce UAT CI Pipeline.
-run-name: "Salesforce UAT Pipeline"
+name: Salesforce UAT Validate Pipeline.
+run-name: "Salesforce UAT ValidatePipeline"
 
 on:
  
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
     
     branches:
       - uat
@@ -17,7 +17,7 @@ env:
   SF_CLI_VERSION: latest
   ORG_VARIABLE: ${{ vars.ORGANIZATION_VARIABLE }}
   WAIT_TIME: 30
-  TEST_LEVEL: RunLocalTests
+  TEST_LEVEL: RunSpecifiedTests
 
 jobs:
    build-and-test:

@@ -1,0 +1,32 @@
+name: Salesforce UAT CI Pipeline.
+run-name: "Salesforce UAT Pipeline"
+
+on:
+ 
+  push:
+    paths:
+      - 'force-app/**'
+    
+    branches:
+      - uat
+      
+
+env:
+  ORG_ALIAS: uat
+  NODE_VERSION: ">=20.9.0"
+  JAVA_VERSION: ">=11"
+  SF_CLI_VERSION: latest
+  ORG_VARIABLE: ${{ vars.ORGANIZATION_VARIABLE }}
+  WAIT_TIME: 30
+  TEST_LEVEL: RunSpecifiedTests
+
+jobs:
+   build-and-test:
+    name: Salesforce Build and Test
+    uses: ./.github/workflows/ci_template.yaml
+    with:
+      environment: uat
+      runner: ubuntu-latest
+    secrets: inherit
+
+    
