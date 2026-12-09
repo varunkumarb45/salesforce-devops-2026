@@ -8,13 +8,9 @@ on:
       - '.github/workflows/**'
     
     branches:
-      - feature/**
+      - abc_feature/**
       
-  pull_request:
-    types: [opened, synchronize, reopened]
-    
-    branches:
-      - feature/**
+  
       
 
 env:

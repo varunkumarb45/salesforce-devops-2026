@@ -122,25 +122,45 @@ jobs:
             --set-default --alias "$ORG_ALIAS" \
             --instance-url "$HUB_LOGIN_URL"
 
-      - name: Deploy to Salesforce Org with Sepcified Test Classes
-        if: ${{ env.apex_test_classes != 'No Apex classes found' }}
+      - name: Validate to Salesforce Org with Sepcified Test Classes
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
         run: |
           sf project deploy start --target-org Dev1New \
            --test-level "${{env.TEST_LEVEL}}" --tests "${{ env.apex_test_classes }}" \
-           --source-dir force-app --ignore-conflicts 
+           --source-dir delta/force-app/main/default --dry-run
 
-      - name: Deploy to Salesforce Org with Default Test Level
-        if: ${{ env.apex_test_classes == 'No Apex classes found' }}
+      - name: Deploy to Salesforce Org with Sepcified Test Classes
+        if: ${{ env.apex_test_classes != 'No Apex classes found'  && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
         run: |
           sf project deploy start --target-org Dev1New \
-           --source-dir force-app --ignore-conflicts
+           --test-level "${{env.TEST_LEVEL}}" --tests "${{ env.apex_test_classes }}" \
+           --source-dir delta/force-app/main/default --ignore-conflicts 
 
-      - name: Deploy to Salesforce Org with RunRelevantTestLevel
-        if: ${{ env.apex_test_classes == 'RunRelevantTestLevel' }}
+      - name: Validate to Salesforce Org with Default Test Level
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --source-dir delta/force-app/main/default --dry-run --ignore-conflicts
+
+      - name: Deploy to Salesforce Org with Default Test Level
+        if: ${{ env.apex_test_classes != 'No Apex classes found'  && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --source-dir delta/force-app/main/default --ignore-conflicts
+
+      - name: Validate to Salesforce Org with RunRelevantTestLevel
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == false }}
         run: |
           sf project deploy start --target-org Dev1New \
            --test-level RunRelevantTests  \
-           --source-dir force-app --ignore-conflicts
+           --source-dir delta/force-app/main/default --dry-run
+
+      - name: Deploy to Salesforce Org with RunRelevantTestLevel
+        if: ${{ env.apex_test_classes != 'No Apex classes found' && github.event_name == 'pull_request' && github.event.pull_request.merged == true }}
+        run: |
+          sf project deploy start --target-org Dev1New \
+           --test-level RunRelevantTests  \
+           --source-dir delta/force-app/main/default --ignore-conflicts
 
       
 
