@@ -19,7 +19,7 @@ public with sharing class OnboardingReminderBatch
     // ─── start ────────────────────────────────────────────────────────────────
 
     /**
-     * @description Returns a QueryLocator for all Onboarding Requests that start test test test
+     * @description Returns a QueryLocator for all Onboarding Requests that start test test test test
      *              in exactly 3 days and are not yet Completed or Cancelled.
      *              Incomplete child tasks are included via subquery so
      *              OnboardingService.sendReminderEmails() can filter and build emails.
