@@ -10,8 +10,8 @@ on:
     paths:
       - 'force-app/**' # 'force-app/*'
     branches:
-      - UAT
-      - uat
+      - abc_UAT
+      - abc_uat
 
 permissions:
   contents: read
